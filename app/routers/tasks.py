@@ -14,12 +14,25 @@ router=APIRouter(
 def create_task(
     task:schemas.TaskCreate,
     db:Session=Depends(get_db),
-    current_user: models.User = Depends(get_current_user)):
-    return crud.create_task(
+    current_user: models.User = Depends(get_current_user)
+):
+    if current_user.role not in ["Admin", "Manager"]:
+        raise HTTPException(
+        status_code=403,
+        detail="Only Admin and Manager can create tasks"
+    )
+
+    db_task = crud.create_task(
         db,
         task,
         current_user.id
+    )
+    if not db_task:
+        raise HTTPException(
+            status_code=404,
+            detail="project not found"
         )
+    return db_task
 
 @router.get("/",response_model=list[schemas.TaskResponse])
 def get_all_tasks(
@@ -28,10 +41,10 @@ def get_all_tasks(
 ):
     return crud.get_tasks(
         db,
-        current_user.id
+        current_user
     )
 
-@router.get("/{task_id}",response_model=schemas.TaskResponse)
+@router.get("/{task_id}",response_model=schemas.TaskResponse) 
 def get_task(
     task_id:int,
     db:Session=Depends(get_db),
@@ -40,7 +53,7 @@ def get_task(
     task = crud.get_task(
         db,
         task_id,
-        current_user.id
+        current_user
     )
     if not task:
         raise HTTPException(
@@ -60,8 +73,8 @@ def update_task(
         db,
         task_id,
         task,
-        current_user.id
-        )
+        current_user
+    )
 
     if not updated_task:
         raise HTTPException(status_code=404,detail="Task not found")
@@ -76,7 +89,7 @@ def delete_task(
     deleted_task=crud.delete_task(
         db,
         task_id,
-        current_user.id
+        current_user
     )
 
     if not deleted_task:

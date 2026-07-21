@@ -10,11 +10,14 @@
     {
       "name": "Signup",
       "request": {
+        "auth": {
+          "type": "noauth"
+        },
         "method": "POST",
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"full_name\": \"Jaswanth\",\r\n    \"email\": \"jaswanth@gmail.com\",\r\n    \"password\": \"welcome123\"\r\n}",
+          "raw": "{\r\n    \"full_name\": \"Admin User\",\r\n    \"email\": \"admin@gmail.com\",\r\n    \"password\": \"Admin@123\",\r\n    \"role\": \"Admin\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -42,6 +45,9 @@
     {
       "name": "Login",
       "request": {
+        "auth": {
+          "type": "noauth"
+        },
         "method": "POST",
         "header": [],
         "body": {
@@ -49,13 +55,13 @@
           "urlencoded": [
             {
               "key": "username",
-              "value": "jaswanth@gmail.com",
+              "value": "admin@gmail.com",
               "type": "text",
               "uuid": "9c55f232-10ba-49ed-bab2-4074b999e3cc"
             },
             {
               "key": "password",
-              "value": "welcome123",
+              "value": "Admin@123",
               "type": "text",
               "uuid": "0531b7e7-e5d8-4975-a8d4-030df86d1d97"
             }
@@ -270,7 +276,7 @@
           "bearer": [
             {
               "key": "token",
-              "value": "{{json_web_token_0qoy}}",
+              "value": "{{json_web_token_1e0l}}",
               "type": "string"
             }
           ]
@@ -294,6 +300,79 @@
         }
       },
       "response": []
+    },
+    {
+      "name": "Create Project",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{auth_secret_1e0l}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"Employee Management System\",\r\n    \"description\": \"Backend project using FastAPI\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://127.0.0.1:8000/projects",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "8000",
+          "path": [
+            "projects"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get All Projects",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    },
+    {
+      "name": "Update Project",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    },
+    {
+      "name": "Delete Project",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    },
+    {
+      "name": "Add Member",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
     }
   ],
   "variable": [
@@ -307,6 +386,14 @@
     },
     {
       "key": "json_web_token_0qoy",
+      "secret": true
+    },
+    {
+      "key": "auth_secret_1e0l",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_1e0l",
       "secret": true
     }
   ]
