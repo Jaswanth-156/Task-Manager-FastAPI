@@ -7,6 +7,7 @@ from ..database import get_db
 from .. import models,schemas
 from ..auth import (hash_password,verify_password,create_access_token,get_current_user)
 
+from ..services.activity_service import create_activity_log
 
 
 router = APIRouter(
@@ -59,6 +60,15 @@ def login(
             detail="invalid email or password"
         )
 
+    create_activity_log(
+        db=db,
+        user_id=db_user.id,
+        action="User Login",
+        entity_type="User",
+        entity_id=db_user.id,
+        description=f"User '{db_user.email}' logged in."
+    )
+    
     access_token=create_access_token({"user_id":db_user.id})
     return{
         "access_token": access_token,

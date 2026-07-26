@@ -1,6 +1,7 @@
 from datetime import datetime
 
 from pydantic import BaseModel,EmailStr
+from datetime import datetime
 
 class TaskCreate(BaseModel):
     title:str
@@ -64,3 +65,40 @@ class ProjectMemberResponse(BaseModel):
     class Config:
         from_attributes = True
 
+
+class NotificationResponse(BaseModel):
+    id: int
+    title: str
+    message: str
+    is_read:bool
+
+    class Config:
+        from_attributes = True
+
+class NotificationRead(BaseModel):
+    is_read: bool
+
+class ActivityLogResponse(BaseModel):
+    id: int
+    user_id: int
+    action: str
+    entity_type: str
+    entity_id: int
+    description: str
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+class AuditLogResponse(BaseModel):
+    id: int
+    entity_type: str
+    entity_id:int
+    field_name:str
+    old_value: str | None = None
+    new_value: str | None = None
+    changed_by: int
+    changed_at: datetime
+
+    class Config:
+        from_attributes=True

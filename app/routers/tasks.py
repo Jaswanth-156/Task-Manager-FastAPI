@@ -1,37 +1,48 @@
-from fastapi import APIRouter,Depends,HTTPException
+from fastapi import APIRouter,Depends,HTTPException,BackgroundTasks
 from sqlalchemy.orm import Session
 
 from ..database import get_db
 from .. import crud,schemas,models
 from ..auth import get_current_user
 
+from ..services.background_service import task_created_background
+
 router=APIRouter(
     prefix="/tasks",
     tags=["tasks"]
 )
     
-@router.post("/",response_model=schemas.TaskResponse)
+@router.post("/", response_model=schemas.TaskResponse)
 def create_task(
-    task:schemas.TaskCreate,
-    db:Session=Depends(get_db),
+    task: schemas.TaskCreate,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user)
 ):
     if current_user.role not in ["Admin", "Manager"]:
         raise HTTPException(
-        status_code=403,
-        detail="Only Admin and Manager can create tasks"
-    )
+            status_code=403,
+            detail="Only Admin and Manager can create tasks"
+        )
 
     db_task = crud.create_task(
-        db,
-        task,
-        current_user.id
+        db=db,
+        task=task,
+        user_id=current_user.id
     )
+
     if not db_task:
         raise HTTPException(
             status_code=404,
-            detail="project not found"
+            detail="Project not found"
         )
+
+    background_tasks.add_task(
+        task_created_background,
+        db,
+        db_task
+    )
+
     return db_task
 
 @router.get("/",response_model=list[schemas.TaskResponse])
